@@ -140,10 +140,11 @@ static void hyundai_canfd_rx_hook(const CANPacket_t *msg) {
 }
 
 static bool hyundai_canfd_tx_hook(const CANPacket_t *msg) {
+  // rbpilot: StarPilot's CAN-FD torque limits (stock: 270 / 112 / 2). Must match CarControllerParams in car/hyundai/values.py.
   const TorqueSteeringLimits HYUNDAI_CANFD_STEERING_LIMITS = {
-    .max_torque = 270,
-    .max_rt_delta = 112,
-    .max_rate_up = 2,
+    .max_torque = 409,
+    .max_rt_delta = 375,
+    .max_rate_up = 10,
     .max_rate_down = 3,
     .driver_torque_allowance = 250,
     .driver_torque_multiplier = 2,
