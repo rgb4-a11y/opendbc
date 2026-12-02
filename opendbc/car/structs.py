@@ -166,3 +166,13 @@ class CarControlSP:
 @auto_dataclass
 class CarStateSP:
   speedLimit: float = auto_field()
+  leftBlinkerLever: 'CarStateSP.BlinkerLever' = field(default_factory=lambda: CarStateSP.BlinkerLever.unknown)
+  rightBlinkerLever: 'CarStateSP.BlinkerLever' = field(default_factory=lambda: CarStateSP.BlinkerLever.unknown)
+
+  # rbpilot: how the driver used the turn signal lever, for cars that report the lever itself
+  class BlinkerLever(StrEnum):
+    unknown = auto()  # car doesn't report the lever
+    none = auto()
+    pending = auto()  # lever just moved, not classified yet
+    tap = auto()      # one-touch lane change signal (lever sprang back)
+    hold = auto()     # lever locked in the detent

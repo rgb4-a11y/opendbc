@@ -12,6 +12,7 @@ from opendbc.car import Bus, structs
 from opendbc.can.parser import CANParser
 from opendbc.car.hyundai.values import HyundaiFlags, CAR
 from opendbc.sunnypilot.car.hyundai.values import HyundaiFlagsSP
+from opendbc.sunnypilot.car.hyundai.blinker_lever import BlinkerLeverTracker
 
 
 class CarStateExt:
@@ -24,6 +25,7 @@ class CarStateExt:
     self.msg_162 = {}
     self.mdps = {}
     self.cruise_buttons_msg = {}
+    self.blinker_lever = BlinkerLeverTracker()
 
   def update_speed_limit(self, cp, cp_cam) -> float:
     speed_limit = 0
@@ -101,3 +103,12 @@ class CarStateExt:
       self.cruise_buttons_msg = copy.copy(cp.vl[self.cruise_btns_msg_canfd])
 
     ret_sp.speedLimit = self.update_speed_limit(cp, cp_cam) * speed_factor
+
+    # rbpilot: ccNC cars report the turn signal lever itself, so a tap can be told from a locked signal
+    if self.CP_SP.flags & HyundaiFlagsSP.CCNC and not self.CP.flags & HyundaiFlags.CANFD_LKA_STEER_MSG:
+      stalks = cp.vl["BLINKER_STALKS"]
+      if cp.ts_nanos["BLINKER_STALKS"]["LEFT_BLINKER"] > 0:
+        ret_sp.leftBlinkerLever, ret_sp.rightBlinkerLever = self.blinker_lever.update(
+          bool(stalks["LEFT_BLINKER"]), bool(stalks["LEFT_BLINKER_SOFT"]),
+          bool(stalks["RIGHT_BLINKER"]), bool(stalks["RIGHT_BLINKER_SOFT"]),
+          ret.leftBlinker, ret.rightBlinker)
